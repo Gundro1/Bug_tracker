@@ -1,0 +1,1497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <title>Enterprise Bug Tracker — QA Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #0f1117;
+            --bg-secondary: #1a1d27;
+            --bg-card: #21242f;
+            --bg-hover: #282c3a;
+            --border: #2d3148;
+            --text-primary: #e8eaed;
+            --text-secondary: #9aa0b0;
+            --text-muted: #6b7185;
+            --accent: #4f8ff7;
+            --accent-hover: #3a7ae8;
+            --critical: #ff4d6a;
+            --critical-bg: rgba(255, 77, 106, 0.12);
+            --high: #ff9f43;
+            --high-bg: rgba(255, 159, 67, 0.12);
+            --medium: #ffd43b;
+            --medium-bg: rgba(255, 212, 59, 0.12);
+            --low: #51cf66;
+            --low-bg: rgba(81, 207, 102, 0.12);
+            --open: #ff4d6a;
+            --open-bg: rgba(255, 77, 106, 0.15);
+            --fixed: #ffd43b;
+            --fixed-bg: rgba(255, 212, 59, 0.15);
+            --closed: #51cf66;
+            --closed-bg: rgba(81, 207, 102, 0.15);
+            --void: #6b7185;
+            --void-bg: rgba(107, 113, 133, 0.15);
+            --radius: 8px;
+            --radius-lg: 12px;
+            --shadow: 0 4px 24px rgba(0,0,0,0.3);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', -apple-system, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            line-height: 1.5;
+        }
+
+        /* HEADER */
+        .header {
+            background: linear-gradient(135deg, #1a1d27 0%, #21242f 100%);
+            border-bottom: 1px solid var(--border);
+            padding: 20px 32px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(12px);
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .header-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .header-title .logo {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--accent), #7c5cf7);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 18px;
+            color: white;
+        }
+
+        .header-title h1 {
+            font-size: 22px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #e8eaed, #9aa0b0);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .header-title .subtitle {
+            font-size: 12px;
+            color: var(--text-muted);
+            font-weight: 400;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 8px 18px;
+            border-radius: var(--radius);
+            border: none;
+            font-family: 'Inter', sans-serif;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--accent-hover);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(79, 143, 247, 0.3);
+        }
+
+        .btn-secondary {
+            background: var(--bg-hover);
+            color: var(--text-primary);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            background: var(--border);
+        }
+
+        .btn-danger {
+            background: rgba(255, 77, 106, 0.15);
+            color: var(--critical);
+            border: 1px solid rgba(255, 77, 106, 0.3);
+        }
+
+        .btn-danger:hover {
+            background: rgba(255, 77, 106, 0.25);
+        }
+
+        /* STATS BAR */
+        .stats-bar {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 140px;
+            transition: all 0.2s ease;
+        }
+
+        .stat-card:hover {
+            border-color: var(--accent);
+            transform: translateY(-1px);
+        }
+
+        .stat-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .stat-dot.total { background: var(--accent); }
+        .stat-dot.open { background: var(--open); }
+        .stat-dot.fixed { background: var(--fixed); }
+        .stat-dot.closed { background: var(--closed); }
+        .stat-dot.void { background: var(--void); }
+
+        .stat-info { display: flex; flex-direction: column; }
+
+        .stat-count {
+            font-size: 20px;
+            font-weight: 700;
+            line-height: 1.2;
+        }
+
+        .stat-label {
+            font-size: 11px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* FILTERS */
+        .filters-bar {
+            padding: 14px 32px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .filter-group {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .filter-label {
+            font-size: 12px;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .filter-select {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            color: var(--text-primary);
+            padding: 6px 12px;
+            border-radius: var(--radius);
+            font-family: 'Inter', sans-serif;
+            font-size: 12px;
+            cursor: pointer;
+            outline: none;
+        }
+
+        .filter-select:focus {
+            border-color: var(--accent);
+        }
+
+        .search-input {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            color: var(--text-primary);
+            padding: 6px 12px 6px 32px;
+            border-radius: var(--radius);
+            font-family: 'Inter', sans-serif;
+            font-size: 12px;
+            width: 220px;
+            outline: none;
+            position: relative;
+        }
+
+        .search-input:focus {
+            border-color: var(--accent);
+        }
+
+        .search-wrapper {
+            position: relative;
+        }
+
+        .search-wrapper::before {
+            content: "🔍";
+            position: absolute;
+            left: 8px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 12px;
+            z-index: 1;
+        }
+
+        /* Inline colored dot */
+        .color-dot {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            margin-right: 4px;
+            vertical-align: middle;
+        }
+        .color-dot.red { background: #ff4d6a; }
+        .color-dot.orange { background: #ff9f43; }
+        .color-dot.yellow { background: #ffd43b; }
+        .color-dot.green { background: #51cf66; }
+        .color-dot.gray { background: #6b7185; }
+
+        /* TABLE */
+        .table-container {
+            padding: 16px 32px 32px;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+        }
+
+        thead {
+            background: var(--bg-secondary);
+        }
+
+        th {
+            padding: 12px 16px;
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+            white-space: nowrap;
+            user-select: none;
+            cursor: pointer;
+        }
+
+        th:hover {
+            color: var(--text-secondary);
+        }
+
+        td {
+            padding: 10px 16px;
+            font-size: 13px;
+            border-bottom: 1px solid var(--border);
+            vertical-align: middle;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tbody tr {
+            background: var(--bg-card);
+            transition: background 0.15s ease;
+        }
+
+        tbody tr:hover {
+            background: var(--bg-hover);
+        }
+
+        /* STATUS DROPDOWN */
+        .status-select {
+            appearance: none;
+            -webkit-appearance: none;
+            padding: 5px 28px 5px 10px;
+            border-radius: 20px;
+            border: none;
+            font-family: 'Inter', sans-serif;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            outline: none;
+            transition: all 0.2s ease;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%239aa0b0' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 8px center;
+        }
+
+        .status-select.open {
+            background-color: var(--open-bg);
+            color: var(--open);
+        }
+
+        .status-select.fixed {
+            background-color: var(--fixed-bg);
+            color: var(--fixed);
+        }
+
+        .status-select.closed {
+            background-color: var(--closed-bg);
+            color: var(--closed);
+        }
+
+        .status-select.void {
+            background-color: var(--void-bg);
+            color: var(--void);
+        }
+
+        .status-select option {
+            background: var(--bg-card);
+            color: var(--text-primary);
+            padding: 8px;
+        }
+
+        /* SEVERITY BADGE */
+        .severity-badge {
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            white-space: nowrap;
+        }
+
+        .severity-badge.critical {
+            background: var(--critical-bg);
+            color: var(--critical);
+        }
+
+        .severity-badge.high {
+            background: var(--high-bg);
+            color: var(--high);
+        }
+
+        .severity-badge.medium {
+            background: var(--medium-bg);
+            color: var(--medium);
+        }
+
+        .severity-badge.low {
+            background: var(--low-bg);
+            color: var(--low);
+        }
+
+        /* TEAM BADGE */
+        .team-badge {
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 500;
+            display: inline-block;
+        }
+
+        .team-badge.backend {
+            background: rgba(79, 143, 247, 0.12);
+            color: #4f8ff7;
+        }
+
+        .team-badge.frontend {
+            background: rgba(124, 92, 247, 0.12);
+            color: #a78bfa;
+        }
+
+        .team-badge.fullstack {
+            background: rgba(81, 207, 102, 0.12);
+            color: #51cf66;
+        }
+
+        /* TICKET NUMBER */
+        .ticket-num {
+            font-weight: 600;
+            color: var(--accent);
+            font-size: 12px;
+            white-space: nowrap;
+        }
+
+        /* EXPAND BUTTON */
+        .expand-btn {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-size: 16px;
+            padding: 2px 6px;
+            border-radius: 4px;
+            transition: all 0.15s;
+        }
+
+        .expand-btn:hover {
+            background: var(--bg-hover);
+            color: var(--text-primary);
+        }
+
+        /* DETAIL ROW */
+        .detail-row td {
+            padding: 0;
+            background: var(--bg-secondary);
+        }
+
+        .detail-content {
+            padding: 16px 24px;
+            display: none;
+            animation: slideDown 0.2s ease;
+        }
+
+        .detail-content.show {
+            display: block;
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .detail-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 16px;
+        }
+
+        .detail-section h4 {
+            font-size: 11px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            margin-bottom: 6px;
+        }
+
+        .detail-section p {
+            font-size: 13px;
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        /* MODAL */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.6);
+            z-index: 1000;
+            backdrop-filter: blur(4px);
+            animation: fadeIn 0.2s ease;
+        }
+
+        .modal-overlay.show { display: flex; align-items: center; justify-content: center; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 28px;
+            width: 680px;
+            max-width: 90vw;
+            max-height: 85vh;
+            overflow-y: auto;
+            box-shadow: var(--shadow);
+            animation: modalSlide 0.25s ease;
+        }
+
+        @keyframes modalSlide {
+            from { opacity: 0; transform: translateY(20px) scale(0.97); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .modal h2 {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            color: var(--text-primary);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+            margin-bottom: 14px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .form-group.full {
+            grid-column: 1 / -1;
+        }
+
+        .form-group label {
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--text-muted);
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            color: var(--text-primary);
+            padding: 8px 12px;
+            border-radius: var(--radius);
+            font-family: 'Inter', sans-serif;
+            font-size: 13px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            border-color: var(--accent);
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 60px;
+        }
+
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 20px;
+            padding-top: 16px;
+            border-top: 1px solid var(--border);
+        }
+
+        /* TOAST */
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background: var(--bg-card);
+            border: 1px solid var(--closed);
+            color: var(--text-primary);
+            padding: 12px 20px;
+            border-radius: var(--radius);
+            font-size: 13px;
+            font-weight: 500;
+            z-index: 2000;
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        /* RESOLUTION RATE BAR */
+        .resolution-bar {
+            flex: 1;
+            min-width: 200px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .progress-track {
+            flex: 1;
+            height: 6px;
+            background: var(--bg-hover);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            border-radius: 3px;
+            background: linear-gradient(90deg, var(--closed), #40c057);
+            transition: width 0.5s ease;
+        }
+
+        .progress-label {
+            font-size: 12px;
+            color: var(--text-muted);
+            white-space: nowrap;
+        }
+
+        /* MODULE COLUMN */
+        .module-text {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 900px) {
+            .header { padding: 16px; }
+            .table-container { padding: 12px; }
+            .filters-bar { padding: 12px; }
+            .stats-bar { gap: 8px; }
+            .stat-card { min-width: 100px; padding: 8px 12px; }
+            .detail-grid { grid-template-columns: 1fr; }
+            .form-row { grid-template-columns: 1fr; }
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-muted);
+        }
+
+        .empty-state p {
+            font-size: 14px;
+            margin-top: 8px;
+        }
+
+        .actions-cell {
+            display: flex;
+            gap: 4px;
+            align-items: center;
+        }
+
+        .icon-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 4px 6px;
+            border-radius: 4px;
+            transition: all 0.15s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .icon-btn svg {
+            width: 16px;
+            height: 16px;
+        }
+        .icon-btn.edit-icon {
+            color: var(--accent);
+        }
+        .icon-btn.edit-icon:hover {
+            background: rgba(79,143,247,0.15);
+            color: #6fa8ff;
+        }
+        .icon-btn.delete-icon {
+            color: var(--text-muted);
+        }
+        .icon-btn.delete-icon:hover {
+            background: rgba(255,77,106,0.15);
+            color: var(--critical);
+        }
+    </style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+    <div class="header-top">
+        <div class="header-title">
+            <div class="logo">BT</div>
+            <div>
+                <h1>Enterprise Bug Tracker</h1>
+                <div class="subtitle">Universal QA & Defect Management System &mdash; Last saved: <span id="lastSaved">Never</span></div>
+            </div>
+        </div>
+        <div class="header-actions">
+            <button class="btn btn-secondary" onclick="undoLastChange()" title="Undo last change" id="undoBtn" disabled>↩ Undo</button>
+            <button class="btn btn-secondary" onclick="exportMarkdown()">📋 Export Markdown</button>
+            <button class="btn btn-primary" onclick="openAddModal()">+ Add Bug</button>
+            <button class="btn btn-danger" onclick="copyForPush()" title="Copy bugs to clipboard then run PUSH.bat" style="margin-left:8px">📋 Copy for Push</button>
+            <button class="btn btn-primary" onclick="pushToGitHub()" title="Push directly to GitHub" style="margin-left:4px;background:linear-gradient(135deg,#7c5cf7,#4f8ff7)">🚀 Push to GitHub</button>
+        </div>
+    </div>
+    <div class="stats-bar">
+        <div class="stat-card">
+            <div class="stat-dot total"></div>
+            <div class="stat-info">
+                <div class="stat-count" id="totalCount">0</div>
+                <div class="stat-label">Total</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-dot open"></div>
+            <div class="stat-info">
+                <div class="stat-count" id="openCount">0</div>
+                <div class="stat-label">Open</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-dot fixed"></div>
+            <div class="stat-info">
+                <div class="stat-count" id="fixedCount">0</div>
+                <div class="stat-label">Fixed</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-dot closed"></div>
+            <div class="stat-info">
+                <div class="stat-count" id="closedCount">0</div>
+                <div class="stat-label">Closed</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-dot void"></div>
+            <div class="stat-info">
+                <div class="stat-count" id="voidCount">0</div>
+                <div class="stat-label">Void</div>
+            </div>
+        </div>
+        <div class="resolution-bar">
+            <div class="progress-track">
+                <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+            </div>
+            <div class="progress-label"><span id="resolutionRate">0</span>% Resolved</div>
+        </div>
+    </div>
+</div>
+
+<!-- FILTERS -->
+<div class="filters-bar">
+    <div class="filter-group">
+        <span class="filter-label">Status:</span>
+        <select class="filter-select" id="filterStatus" onchange="renderTable()">
+            <option value="all">All</option>
+            <option value="Open">Open</option>
+            <option value="Fixed">Fixed</option>
+            <option value="Closed">Closed</option>
+            <option value="Void">Void</option>
+        </select>
+    </div>
+    <div class="filter-group">
+        <span class="filter-label">Severity:</span>
+        <select class="filter-select" id="filterSeverity" onchange="renderTable()">
+            <option value="all">All</option>
+            <option value="Critical">Critical</option>
+            <option value="High">High</option>
+            <option value="Medium">Medium</option>
+            <option value="Low">Low</option>
+        </select>
+    </div>
+    <div class="filter-group">
+        <span class="filter-label">Module:</span>
+        <select class="filter-select" id="filterModule" onchange="renderTable()">
+            <option value="all">All</option>
+        </select>
+    </div>
+    <div class="filter-group">
+        <span class="filter-label">Team:</span>
+        <select class="filter-select" id="filterTeam" onchange="renderTable()">
+            <option value="all">All</option>
+            <option value="Backend">Backend</option>
+            <option value="Frontend">Frontend</option>
+            <option value="Fullstack">Fullstack</option>
+        </select>
+    </div>
+    <div class="search-wrapper">
+        <input type="text" class="search-input" id="searchInput" placeholder="Search bugs..." oninput="renderTable()">
+    </div>
+</div>
+
+<!-- TABLE -->
+<div class="table-container">
+    <table>
+        <thead>
+            <tr>
+                <th style="width:32px"></th>
+                <th>Ticket #</th>
+                <th>Bug Description</th>
+                <th>Module</th>
+                <th>Severity</th>
+                <th>Status</th>
+                <th>Team</th>
+                <th style="width:60px"></th>
+            </tr>
+        </thead>
+        <tbody id="bugTableBody">
+        </tbody>
+    </table>
+</div>
+
+<!-- ADD BUG MODAL -->
+<div class="modal-overlay" id="addModal">
+    <div class="modal">
+        <h2 id="modalTitle">+ Add New Bug</h2>
+        <input type="hidden" id="editIndex" value="-1">
+
+        <div class="form-row">
+            <div class="form-group">
+                <label>Ticket #</label>
+                <input type="text" id="formTicket" placeholder="BUG-001">
+            </div>
+            <div class="form-group">
+                <label>Module</label>
+                <select id="formModule">
+                    <option>Authentication</option>
+                    <option>Dashboard</option>
+                    <option>User Management</option>
+                    <option>API Gateway</option>
+                    <option>Database & Storage</option>
+                    <option>Payments & Billing</option>
+                    <option>Notifications</option>
+                    <option>Settings</option>
+                    <option>Global</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label>Feature</label>
+                <input type="text" id="formFeature" placeholder="e.g. Password Reset Token">
+            </div>
+            <div class="form-group">
+                <label>Severity</label>
+                <select id="formSeverity">
+                    <option value="Critical">Critical</option>
+                    <option value="High">High</option>
+                    <option value="Medium">Medium</option>
+                    <option value="Low">Low</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label>Team</label>
+                <select id="formTeam">
+                    <option value="Backend">Backend</option>
+                    <option value="Frontend">Frontend</option>
+                    <option value="Fullstack">Fullstack</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Status</label>
+                <select id="formStatus">
+                    <option value="Open">Open</option>
+                    <option value="Fixed">Fixed</option>
+                    <option value="Closed">Closed</option>
+                    <option value="Void">Void</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="form-group full" style="margin-bottom:14px">
+            <label>Bug Description</label>
+            <input type="text" id="formDescription" placeholder="Short description of the defect">
+        </div>
+
+        <div class="form-group full" style="margin-bottom:14px">
+            <label>Steps to Reproduce</label>
+            <textarea id="formSteps" placeholder="1. Go to...&#10;2. Click on...&#10;3. Observe..."></textarea>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label>Expected Behavior</label>
+                <textarea id="formExpected" placeholder="What should happen"></textarea>
+            </div>
+            <div class="form-group">
+                <label>Actual Behavior</label>
+                <textarea id="formActual" placeholder="What actually happens"></textarea>
+            </div>
+        </div>
+
+        <div class="modal-actions">
+            <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+            <button class="btn btn-primary" onclick="saveBug()">Save Bug</button>
+        </div>
+    </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">
+    <span>✅</span>
+    <span id="toastMessage">Saved</span>
+</div>
+
+<script>
+// ===================== PROJECT CONFIG =====================
+const PROJECT_CONFIG = {
+    name: "Enterprise Bug Tracker",
+    subtitle: "Universal Defect Management",
+    logo: "BT",
+    repo: "Gundro1/Bug_tracker",
+    file: "index.html",
+    branch: "main"
+};
+
+// ===================== GITHUB PUSH =====================
+async function pushToGitHub() {
+    var token = localStorage.getItem('github_push_token');
+    if (!token) {
+        token = prompt('Enter your GitHub Personal Access Token (repo scope):\n\nCreate one at: https://github.com/settings/tokens\nSelect scope: repo');
+        if (!token) return;
+        localStorage.setItem('github_push_token', token.trim());
+    }
+
+    var code = buildBugDataString();
+    showToast('Pushing to GitHub...');
+
+    try {
+        var getResp = await fetch('https://api.github.com/repos/' + PROJECT_CONFIG.repo + '/contents/' + PROJECT_CONFIG.file + '?ref=' + PROJECT_CONFIG.branch, {
+            headers: { 'Authorization': 'token ' + token, 'Accept': 'application/vnd.github.v3+json' }
+        });
+
+        var currentContent;
+        var sha;
+        
+        if (getResp.ok) {
+            var fileData = await getResp.json();
+            sha = fileData.sha;
+            currentContent = decodeURIComponent(escape(atob(fileData.content.replace(/\n/g, ''))));
+        } else if (getResp.status === 404) {
+            currentContent = null;
+            sha = null;
+        } else if (getResp.status === 401) {
+            localStorage.removeItem('github_push_token');
+            showToast('Invalid token - cleared. Try again.');
+            return;
+        } else {
+            showToast('GitHub API error: ' + getResp.status);
+            return;
+        }
+
+        var updatedContent;
+        if (currentContent) {
+            var bugPattern = /\/\/ ===BEGIN_BUG_DATA===[\s\S]*?\/\/ ===END_BUG_DATA===/;
+            updatedContent = currentContent.replace(bugPattern, code);
+        } else {
+            showToast('File not found on GitHub. Push the file manually first.');
+            return;
+        }
+
+        var putBody = {
+            message: 'Update bug tracker: ' + bugs.length + ' bugs [auto-push]',
+            content: btoa(unescape(encodeURIComponent(updatedContent))),
+            sha: sha,
+            branch: PROJECT_CONFIG.branch
+        };
+
+        var putResp = await fetch('https://api.github.com/repos/' + PROJECT_CONFIG.repo + '/contents/' + PROJECT_CONFIG.file, {
+            method: 'PUT',
+            headers: {
+                'Authorization': 'token ' + token,
+                'Accept': 'application/vnd.github.v3+json',
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(putBody)
+        });
+
+        if (putResp.ok) {
+            showToast('Pushed ' + bugs.length + ' bugs to GitHub!');
+        } else {
+            var err = await putResp.json();
+            showToast('Push failed: ' + (err.message || putResp.status));
+            if (putResp.status === 401) {
+                localStorage.removeItem('github_push_token');
+            }
+        }
+    } catch(e) {
+        showToast('Push error: ' + e.message);
+    }
+}
+
+function buildBugDataString() {
+    var code = "// ===BEGIN_BUG" + "_DATA===\n";
+    code += "const DEFAULT_BUGS = [\n";
+    bugs.forEach(function(bug, i) {
+        code += "    { ";
+        code += "ticket: " + JSON.stringify(bug.ticket) + ", ";
+        code += "module: " + JSON.stringify(bug.module) + ", ";
+        code += "feature: " + JSON.stringify(bug.feature || "") + ", ";
+        code += "description: " + JSON.stringify(bug.description) + ", ";
+        code += "steps: " + JSON.stringify(bug.steps || "") + ", ";
+        code += "expected: " + JSON.stringify(bug.expected || "") + ", ";
+        code += "actual: " + JSON.stringify(bug.actual || "") + ", ";
+        code += "severity: " + JSON.stringify(bug.severity) + ", ";
+        code += "status: " + JSON.stringify(bug.status) + ", ";
+        code += "team: " + JSON.stringify(bug.team);
+        code += " }";
+        if (i < bugs.length - 1) code += ",";
+        code += "\n";
+    });
+    code += "];\n";
+    code += "// ===END_BUG" + "_DATA===";
+    return code;
+}
+
+// ===================== DATA =====================
+// ===BEGIN_BUG_DATA===
+const DEFAULT_BUGS = [
+    { ticket: "BUG-001", module: "Authentication", feature: "OAuth 2.0 Flow", description: "JWT session token expires prematurely without refresh header", steps: "1. Log into portal\n2. Wait 15 minutes\n3. Click any API action", expected: "Token should auto-refresh seamlessly", actual: "Redirects to login page with 401 Unauthenticated error", severity: "High", status: "Open", team: "Backend" },
+    { ticket: "BUG-002", module: "Dashboard", feature: "Analytics Charts", description: "Bar chart component fails to render on mobile viewports (<600px)", steps: "1. Open dashboard on mobile device\n2. Inspect charts section", expected: "Chart should resize dynamically with responsive layout", actual: "Chart overflows right border causing horizontal scrollbar", severity: "Medium", status: "Open", team: "Frontend" },
+    { ticket: "BUG-003", module: "Payments & Billing", feature: "Stripe Webhook", description: "Webhook listener throws 500 internal server error on missing customer metadata", steps: "1. Send raw webhook event from Stripe CLI\n2. Exclude metadata object", expected: "Fallback gracefully with default customer record", actual: "Uncaught KeyError in Python handler", severity: "Critical", status: "Fixed", team: "Backend" }
+];
+// ===END_BUG_DATA===
+
+// ===================== STATE =====================
+let bugs = [];
+let expandedRows = new Set();
+const MAX_UNDO_HISTORY = 50;
+
+function computeDataFingerprint() {
+    var raw = JSON.stringify(DEFAULT_BUGS);
+    var hash = 0;
+    for (var i = 0; i < raw.length; i++) {
+        var ch = raw.charCodeAt(i);
+        hash = ((hash << 5) - hash) + ch;
+        hash = hash & hash;
+    }
+    return 'fp_' + Math.abs(hash) + '_' + DEFAULT_BUGS.length;
+}
+
+function loadBugs() {
+    var currentFingerprint = computeDataFingerprint();
+    var storedFingerprint = localStorage.getItem('generic_tracker_fingerprint');
+
+    if (storedFingerprint !== currentFingerprint) {
+        bugs = JSON.parse(JSON.stringify(DEFAULT_BUGS));
+        localStorage.setItem('generic_tracker_fingerprint', currentFingerprint);
+        localStorage.removeItem('generic_tracker_undo');
+        saveBugsNoHistory();
+        return;
+    }
+
+    var stored = localStorage.getItem('generic_tracker_bugs');
+    if (stored) {
+        try {
+            bugs = JSON.parse(stored);
+            if (!bugs || bugs.length === 0) {
+                bugs = JSON.parse(JSON.stringify(DEFAULT_BUGS));
+                saveBugsNoHistory();
+            }
+        } catch(e) {
+            bugs = JSON.parse(JSON.stringify(DEFAULT_BUGS));
+            saveBugsNoHistory();
+        }
+    } else {
+        bugs = JSON.parse(JSON.stringify(DEFAULT_BUGS));
+        saveBugsNoHistory();
+    }
+    updateUndoButton();
+}
+
+function pushToHistory() {
+    const history = JSON.parse(localStorage.getItem('generic_tracker_undo') || '[]');
+    const currentState = localStorage.getItem('generic_tracker_bugs');
+    if (currentState) {
+        history.push(currentState);
+        if (history.length > MAX_UNDO_HISTORY) {
+            history.shift();
+        }
+        localStorage.setItem('generic_tracker_undo', JSON.stringify(history));
+    }
+    updateUndoButton();
+}
+
+function undoLastChange() {
+    const history = JSON.parse(localStorage.getItem('generic_tracker_undo') || '[]');
+    if (history.length === 0) {
+        showToast('Nothing to undo');
+        return;
+    }
+    const previousState = history.pop();
+    localStorage.setItem('generic_tracker_undo', JSON.stringify(history));
+    localStorage.setItem('generic_tracker_bugs', previousState);
+    bugs = JSON.parse(previousState);
+    renderTable();
+    updateUndoButton();
+    showToast('Undone -- reverted to previous state');
+}
+
+function updateUndoButton() {
+    const history = JSON.parse(localStorage.getItem('generic_tracker_undo') || '[]');
+    const btn = document.getElementById('undoBtn');
+    if (btn) {
+        btn.disabled = history.length === 0;
+        btn.title = history.length > 0 ? 'Undo last change (' + history.length + ' steps available)' : 'No changes to undo';
+    }
+}
+
+function saveBugsNoHistory() {
+    localStorage.setItem('generic_tracker_bugs', JSON.stringify(bugs));
+    updateTimestamp();
+}
+
+function saveBugs() {
+    pushToHistory();
+    localStorage.setItem('generic_tracker_bugs', JSON.stringify(bugs));
+    updateTimestamp();
+    updateUndoButton();
+}
+
+function updateTimestamp() {
+    const now = new Date();
+    const timeStr = now.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) + ' ' +
+                    now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+    document.getElementById('lastSaved').textContent = timeStr;
+}
+
+// ===================== RENDERING =====================
+function updateStats() {
+    const total = bugs.length;
+    const open = bugs.filter(b => b.status === 'Open').length;
+    const fixed = bugs.filter(b => b.status === 'Fixed').length;
+    const closed = bugs.filter(b => b.status === 'Closed').length;
+    const voidCount = bugs.filter(b => b.status === 'Void').length;
+    const resolved = fixed + closed;
+    const rate = total > 0 ? Math.round((resolved / total) * 100) : 0;
+
+    document.getElementById('totalCount').textContent = total;
+    document.getElementById('openCount').textContent = open;
+    document.getElementById('fixedCount').textContent = fixed;
+    document.getElementById('closedCount').textContent = closed;
+    document.getElementById('voidCount').textContent = voidCount;
+    document.getElementById('resolutionRate').textContent = rate;
+    document.getElementById('progressFill').style.width = rate + '%';
+}
+
+function updateModuleFilter() {
+    const modules = [...new Set(bugs.map(b => b.module))].sort();
+    const select = document.getElementById('filterModule');
+    const current = select.value;
+    select.innerHTML = '<option value="all">All</option>';
+    modules.forEach(m => {
+        const opt = document.createElement('option');
+        opt.value = m;
+        opt.textContent = m;
+        select.appendChild(opt);
+    });
+    select.value = current;
+}
+
+function getFilteredBugs() {
+    const status = document.getElementById('filterStatus').value;
+    const severity = document.getElementById('filterSeverity').value;
+    const module = document.getElementById('filterModule').value;
+    const team = document.getElementById('filterTeam').value;
+    const search = document.getElementById('searchInput').value.toLowerCase();
+
+    return bugs.filter(b => {
+        if (status !== 'all' && b.status !== status) return false;
+        if (severity !== 'all' && b.severity !== severity) return false;
+        if (module !== 'all' && b.module !== module) return false;
+        if (team !== 'all' && b.team !== team) return false;
+        if (search && !b.description.toLowerCase().includes(search) && !b.ticket.toLowerCase().includes(search) && !b.module.toLowerCase().includes(search)) return false;
+        return true;
+    });
+}
+
+function renderTable() {
+    updateStats();
+    updateModuleFilter();
+
+    const filtered = getFilteredBugs();
+    const tbody = document.getElementById('bugTableBody');
+
+    if (filtered.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="8"><div class="empty-state"><p>No bugs match your filters</p></div></td></tr>';
+        return;
+    }
+
+    let html = '';
+    filtered.forEach(function(bug, displayIdx) {
+        const realIdx = bugs.indexOf(bug);
+        const isExpanded = expandedRows.has(realIdx);
+
+        html += '<tr>' +
+            '<td><button class="expand-btn" onclick="toggleDetail(' + realIdx + ')">' + (isExpanded ? '▼' : '▶') + '</button></td>' +
+            '<td><span class="ticket-num">' + esc(bug.ticket) + '</span></td>' +
+            '<td style="max-width:320px">' + esc(bug.description) + '</td>' +
+            '<td><span class="module-text">' + esc(bug.module) + '</span></td>' +
+            '<td><span class="severity-badge ' + bug.severity.toLowerCase() + '">' + severityDot(bug.severity) + ' ' + bug.severity + '</span></td>' +
+            '<td>' +
+                '<select class="status-select ' + bug.status.toLowerCase() + '" onchange="changeStatus(' + realIdx + ', this.value)">' +
+                    '<option value="Open"' + (bug.status === 'Open' ? ' selected' : '') + '>Open</option>' +
+                    '<option value="Fixed"' + (bug.status === 'Fixed' ? ' selected' : '') + '>Fixed</option>' +
+                    '<option value="Closed"' + (bug.status === 'Closed' ? ' selected' : '') + '>Closed</option>' +
+                    '<option value="Void"' + (bug.status === 'Void' ? ' selected' : '') + '>Void</option>' +
+                '</select>' +
+            '</td>' +
+            '<td><span class="team-badge ' + bug.team.toLowerCase() + '">' + bug.team + '</span></td>' +
+            '<td>' +
+                '<div class="actions-cell">' +
+                    '<button class="icon-btn edit-icon" onclick="editBug(' + realIdx + ')" title="Edit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>' +
+                    '<button class="icon-btn delete-icon" onclick="deleteBug(' + realIdx + ')" title="Delete"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button>' +
+                '</div>' +
+            '</td>' +
+        '</tr>';
+
+        html += '<tr class="detail-row"><td colspan="8"><div class="detail-content ' + (isExpanded ? 'show' : '') + '" id="detail-' + realIdx + '">' +
+            '<div class="detail-grid">' +
+                '<div class="detail-section">' +
+                    '<h4>Steps to Reproduce</h4>' +
+                    '<p>' + esc(bug.steps).replace(/\n/g, '<br>') + '</p>' +
+                '</div>' +
+                '<div class="detail-section">' +
+                    '<h4>Expected Behavior</h4>' +
+                    '<p>' + esc(bug.expected) + '</p>' +
+                '</div>' +
+                '<div class="detail-section">' +
+                    '<h4>Actual Behavior</h4>' +
+                    '<p>' + esc(bug.actual) + '</p>' +
+                '</div>' +
+            '</div>' +
+            (bug.feature ? '<div style="margin-top:10px"><span style="font-size:11px;color:var(--text-muted)">FEATURE:</span> <span style="font-size:12px;color:var(--text-secondary)">' + esc(bug.feature) + '</span></div>' : '') +
+        '</div></td></tr>';
+    });
+
+    tbody.innerHTML = html;
+}
+
+function severityDot(s) {
+    var colors = { Critical: 'red', High: 'orange', Medium: 'yellow', Low: 'green' };
+    var c = colors[s] || 'gray';
+    return '<span class="color-dot ' + c + '"></span>';
+}
+
+function esc(str) {
+    if (!str) return '';
+    const div = document.createElement('div');
+    div.textContent = str;
+    return div.innerHTML;
+}
+
+function changeStatus(idx, newStatus) {
+    bugs[idx].status = newStatus;
+    saveBugs();
+    renderTable();
+    showToast(bugs[idx].ticket + ' -> ' + newStatus);
+}
+
+function toggleDetail(idx) {
+    if (expandedRows.has(idx)) {
+        expandedRows.delete(idx);
+    } else {
+        expandedRows.add(idx);
+    }
+    renderTable();
+}
+
+function deleteBug(idx) {
+    if (confirm('Delete ' + bugs[idx].ticket + '? This cannot be undone.')) {
+        const ticket = bugs[idx].ticket;
+        bugs.splice(idx, 1);
+        expandedRows.delete(idx);
+        saveBugs();
+        renderTable();
+        showToast(ticket + ' deleted');
+    }
+}
+
+function editBug(idx) {
+    const bug = bugs[idx];
+    document.getElementById('modalTitle').textContent = 'Edit ' + bug.ticket;
+    document.getElementById('editIndex').value = idx;
+    document.getElementById('formTicket').value = bug.ticket;
+    document.getElementById('formModule').value = bug.module;
+    document.getElementById('formFeature').value = bug.feature || '';
+    document.getElementById('formSeverity').value = bug.severity;
+    document.getElementById('formTeam').value = bug.team;
+    document.getElementById('formStatus').value = bug.status;
+    document.getElementById('formDescription').value = bug.description;
+    document.getElementById('formSteps').value = bug.steps || '';
+    document.getElementById('formExpected').value = bug.expected || '';
+    document.getElementById('formActual').value = bug.actual || '';
+    document.getElementById('addModal').classList.add('show');
+}
+
+function openAddModal() {
+    document.getElementById('modalTitle').textContent = '+ Add New Bug';
+    document.getElementById('editIndex').value = -1;
+    const nums = bugs.map(b => {
+        const m = b.ticket.match(/BUG-(\d+)/);
+        return m ? parseInt(m[1]) : 0;
+    });
+    const next = Math.max(...nums, 0) + 1;
+    document.getElementById('formTicket').value = 'BUG-' + String(next).padStart(3, '0');
+    document.getElementById('formModule').value = 'Authentication';
+    document.getElementById('formFeature').value = '';
+    document.getElementById('formSeverity').value = 'High';
+    document.getElementById('formTeam').value = 'Backend';
+    document.getElementById('formStatus').value = 'Open';
+    document.getElementById('formDescription').value = '';
+    document.getElementById('formSteps').value = '';
+    document.getElementById('formExpected').value = '';
+    document.getElementById('formActual').value = '';
+    document.getElementById('addModal').classList.add('show');
+}
+
+function closeModal() {
+    document.getElementById('addModal').classList.remove('show');
+}
+
+function saveBug() {
+    const ticket = document.getElementById('formTicket').value.trim();
+    const description = document.getElementById('formDescription').value.trim();
+    if (!ticket || !description) {
+        alert('Ticket # and Description are required');
+        return;
+    }
+
+    const bugData = {
+        ticket: ticket,
+        module: document.getElementById('formModule').value,
+        feature: document.getElementById('formFeature').value.trim(),
+        description: description,
+        steps: document.getElementById('formSteps').value.trim(),
+        expected: document.getElementById('formExpected').value.trim(),
+        actual: document.getElementById('formActual').value.trim(),
+        severity: document.getElementById('formSeverity').value,
+        status: document.getElementById('formStatus').value,
+        team: document.getElementById('formTeam').value
+    };
+
+    const editIdx = parseInt(document.getElementById('editIndex').value);
+    if (editIdx >= 0) {
+        bugs[editIdx] = bugData;
+        showToast(ticket + ' updated');
+    } else {
+        bugs.push(bugData);
+        showToast(ticket + ' added');
+    }
+
+    saveBugs();
+    renderTable();
+    closeModal();
+}
+
+function exportMarkdown() {
+    var md = '# Enterprise Bug Tracker -- Summary Report\n\n';
+    md += '**Generated:** ' + new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) + '\n\n';
+    md += '---\n\n## Summary\n\n';
+    md += '| Metric | Count |\n|:---|:---:|\n';
+    md += '| Total | ' + bugs.length + ' |\n';
+    md += '| Open | ' + bugs.filter(function(b){return b.status==='Open'}).length + ' |\n';
+    md += '| Fixed | ' + bugs.filter(function(b){return b.status==='Fixed'}).length + ' |\n';
+    md += '| Closed | ' + bugs.filter(function(b){return b.status==='Closed'}).length + ' |\n';
+    md += '| Void | ' + bugs.filter(function(b){return b.status==='Void'}).length + ' |\n\n';
+
+    md += '---\n\n## All Tickets\n\n';
+    md += '| Ticket # | Module | Bug Description | Severity | Status | Team |\n';
+    md += '|:---|:---|:---|:---:|:---:|:---:|\n';
+    bugs.forEach(function(b) {
+        md += '| ' + b.ticket + ' | ' + b.module + ' | ' + b.description + ' | ' + b.severity + ' | ' + b.status + ' | ' + b.team + ' |\n';
+    });
+
+    downloadFile('BUG_TICKETS_EXPORT.md', md);
+    showToast('Markdown exported');
+}
+
+function downloadFile(filename, content) {
+    const blob = new Blob([content], { type: 'text/markdown' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    a.click();
+    URL.revokeObjectURL(url);
+}
+
+function copyForPush() {
+    var code = "// ===BEGIN_BUG" + "_DATA===\n";
+    code += "const DEFAULT_BUGS = [\n";
+    bugs.forEach(function(bug, i) {
+        code += "    { ";
+        code += "ticket: " + JSON.stringify(bug.ticket) + ", ";
+        code += "module: " + JSON.stringify(bug.module) + ", ";
+        code += "feature: " + JSON.stringify(bug.feature || "") + ", ";
+        code += "description: " + JSON.stringify(bug.description) + ", ";
+        code += "steps: " + JSON.stringify(bug.steps || "") + ", ";
+        code += "expected: " + JSON.stringify(bug.expected || "") + ", ";
+        code += "actual: " + JSON.stringify(bug.actual || "") + ", ";
+        code += "severity: " + JSON.stringify(bug.severity) + ", ";
+        code += "status: " + JSON.stringify(bug.status) + ", ";
+        code += "team: " + JSON.stringify(bug.team);
+        code += " }";
+        if (i < bugs.length - 1) code += ",";
+        code += "\n";
+    });
+    code += "];\n";
+    code += "// ===END_BUG" + "_DATA===";
+    navigator.clipboard.writeText(code).then(function() {
+        showToast("Copied " + bugs.length + " bugs to clipboard!");
+    }).catch(function() {
+        var ta = document.createElement("textarea");
+        ta.value = code;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        showToast("Copied " + bugs.length + " bugs to clipboard!");
+    });
+}
+
+function showToast(message) {
+    const toast = document.getElementById('toast');
+    document.getElementById('toastMessage').textContent = message;
+    toast.classList.add('show');
+    setTimeout(function() { toast.classList.remove('show'); }, 2500);
+}
+
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') closeModal();
+    if (e.key === 'n' && e.ctrlKey) { e.preventDefault(); openAddModal(); }
+});
+
+document.getElementById('addModal').addEventListener('click', function(e) {
+    if (e.target === document.getElementById('addModal')) closeModal();
+});
+
+loadBugs();
+renderTable();
+</script>
+</body>
+</html>
